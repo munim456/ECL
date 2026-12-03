@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shark Python Class · IFRS 9 Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bold, energetic class poster — a sea at dusk, a shark breaching
+   IDEA: a surf-school membership desk: the sea scene is the poster, the card is the gate
+   PICTURE: full-bleed SVG — great white breaking through huge layered waves, tagline over it
+   COLOUR and TYPE: deep ocean #062a45, teal #12b5c9, python yellow #ffd43b accent; Archivo Black + Archivo
+   LAYOUT: hero scene full screen, tagline left, login/register card right; stacks under 900px */
+#gate{color-scheme:dark;--deep:#041c30;--sea:#062a45;--teal:#12b5c9;--foam:#e8fbff;--yel:#ffd43b;--ink:#f2f8fb;--mute:#a9c4d3;--card:rgba(4,28,48,.78);--line:rgba(232,251,255,.18);--err:#ff8a8a;--ok:#7ff0c0;background:var(--deep);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#041c30;overflow-x:clip}
+#gate h1,#gate h2{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* VOICE: a central bank bulletin — calm, exact, authoritative; regulation made readable.
+   IDEA: the circular as a bound bulletin with colour-coded section tabs, like a ring binder.
+   PICTURE: a stage ladder (1→2→3) with DPD gates and the 2026–2029 deadline rail.
+   COLOUR and TYPE: white ground, ink #14161a, deep teal lead; seven segment tab colours. Libre Caslon + Inter.
+   LAYOUT: masthead, tab bar, then each view: dashboard / reader with sidebar / steps / timeline / tools. */
+#app{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mut:light-dark(#5a6168,#9aa7aa);--rule:light-dark(#e2e5e8,#24333a);--soft:light-dark(#f4f6f7,#13201f);--teal:light-dark(#0b5d63,#5cc3c8);--card:light-dark(#fff,#111b1d)}
+:root[data-theme=light] #app{color-scheme:light}:root[data-theme=dark] #app{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+#app{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+#app h1,#app h2,#app h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}button{cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:32px;padding:clamp(24px,4vw,64px) max(5vw,16px);isolation:isolate;overflow:hidden}
+.scene{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.brand{position:absolute;top:22px;left:max(5vw,16px);display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em}
+.brand svg{width:34px;height:34px}
+.tag{align-self:start;margin-top:clamp(70px,12vh,140px);max-width:620px;text-shadow:0 2px 18px rgba(0,10,20,.65)}
+.tag h1{font-size:clamp(36px,5.6vw,72px)}
+.tag h1 span{color:var(--yel)}
+.tag p{font-size:clamp(17px,1.6vw,20px);color:var(--foam);max-width:34ch;margin:18px 0 0}
+.wave1{animation:drift 9s ease-in-out infinite alternate}
+.wave2{animation:drift 7s ease-in-out infinite alternate-reverse}
+.wave3{animation:drift 6s ease-in-out infinite alternate}
+.shark{animation:bob 6s ease-in-out infinite}
+@keyframes drift{to{transform:translateX(-40px)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-.6deg)}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);align-items:start}.tag{margin-top:72px}}
+</style>
+<header class="hero" id="gate">
+  <svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0b2747"/><stop offset=".45" stop-color="#1d5a7a"/><stop offset=".62" stop-color="#f2a65a"/><stop offset=".7" stop-color="#ffd8a0"/>
+      </linearGradient>
+      <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e6c8a"/><stop offset="1" stop-color="#041c30"/></linearGradient>
+      <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1690a8"/><stop offset="1" stop-color="#073a5a"/></linearGradient>
+      <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f7d97"/><stop offset="1" stop-color="#052a45"/></linearGradient>
+      <linearGradient id="w3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a5f7c"/><stop offset="1" stop-color="#03182a"/></linearGradient>
+      <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5868"/><stop offset=".55" stop-color="#6d8796"/><stop offset="1" stop-color="#8fa6b2"/></linearGradient>
+      <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fa"/><stop offset="1" stop-color="#c9d6dd"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#sky)"/>
+    <circle cx="1080" cy="470" r="150" fill="url(#sun)"/>
+    <rect y="480" width="1440" height="420" fill="url(#seaG)"/>
+    <!-- giant breaking wave, right -->
+    <path fill="#0c6f8c" d="M1440,250 C1300,262 1170,350 1120,470 C1100,520 1130,560 1172,552 C1150,505 1185,452 1240,440 C1205,495 1240,545 1300,548 C1360,552 1410,520 1440,500 Z"/>
+    <path fill="none" stroke="#e8fbff" stroke-width="7" stroke-linecap="round" opacity=".9" d="M1440,252 C1310,262 1185,345 1128,460"/>
+    <path fill="#e8fbff" opacity=".85" d="M1128,462 C1110,505 1125,545 1160,552 C1140,520 1150,490 1172,470 C1160,500 1172,528 1196,534 C1180,500 1195,470 1228,452 C1190,452 1150,455 1128,462Z"/>
+    <g class="wave1"><path fill="url(#w1)" d="M-60,560 C80,505 200,500 330,545 S590,610 720,555 S960,480 1100,535 S1360,610 1500,545 V900 H-60Z"/>
+      <path fill="none" stroke="#bdf3ff" stroke-width="3" opacity=".6" d="M-60,560 C80,505 200,500 330,545 S590,610 720,555 S960,480 1100,535 S1360,610 1500,545"/></g>
+    <!-- shark breaching -->
+    <g class="shark" style="transform-origin:800px 470px">
+      <path fill="url(#body)" d="M420,440 C470,405 560,380 680,372 L760,368 C790,330 815,282 842,248 C846,298 852,340 872,372 C960,380 1040,395 1100,415 C1130,420 1150,420 1165,418 L1232,326 C1238,362 1218,402 1192,430 C1216,455 1236,480 1242,508 L1165,446 C1100,462 1000,480 900,488 C860,492 822,500 802,506 C772,560 742,592 718,604 C724,562 730,532 734,506 C640,500 540,486 480,470 C455,465 432,455 420,440Z"/>
+      <path fill="url(#belly)" d="M430,452 C470,470 560,486 650,494 C760,500 880,492 980,478 C1060,466 1120,452 1160,444 C1100,470 980,492 860,500 C740,508 600,502 520,486 C480,478 448,466 430,452Z"/>
+      <path fill="#2c4250" d="M842,248 C846,298 852,340 872,372 L840,370 C842,330 842,290 842,248Z" opacity=".55"/>
+      <path fill="none" stroke="#2c4250" stroke-width="3" stroke-linecap="round" d="M612,412 q-6,22 0,44 M630,410 q-6,24 0,48 M648,409 q-6,25 0,50 M666,409 q-6,25 0,50"/>
+      <circle cx="503" cy="424" r="7" fill="#0b141a"/><circle cx="505" cy="422" r="2" fill="#fff"/>
+      <path fill="none" stroke="#1b2a33" stroke-width="3" stroke-linecap="round" d="M438,454 Q482,472 540,465"/>
+      <path fill="#fff" d="M450,458 l6,8 l4,-7 l6,9 l4,-8 l6,9 l4,-8 l6,8 l4,-7 l6,8 l5,-7 Z" opacity=".9"/>
+      <path fill="none" stroke="#e8fbff" stroke-width="2" opacity=".35" d="M470,412 C560,384 680,374 760,370"/>
+    </g>
+    <g class="wave2"><path fill="url(#w2)" d="M-60,620 C90,560 230,575 380,630 S650,700 790,630 S1040,565 1180,625 S1400,690 1500,640 V900 H-60Z"/>
+      <path fill="#e8fbff" opacity=".85" d="M330,612 c40,8 70,24 92,34 c-30,-4 -60,-10 -92,-34Z M740,646 c30,-14 60,-26 96,-26 c-30,10 -60,20 -96,26Z M1120,612 c40,4 70,18 96,32 c-36,-6 -66,-14 -96,-32Z"/>
+      <path fill="none" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" opacity=".75" d="M-60,620 C90,560 230,575 380,630 S650,700 790,630 S1040,565 1180,625 S1400,690 1500,640"/></g>
+    <g class="wave3"><path fill="url(#w3)" d="M-60,730 C110,670 250,690 400,740 S690,800 840,735 S1110,680 1260,740 S1440,790 1500,760 V900 H-60Z"/>
+      <path fill="none" stroke="#e8fbff" stroke-width="5" stroke-linecap="round" opacity=".8" d="M-60,730 C110,670 250,690 400,740 S690,800 840,735 S1110,680 1260,740 S1440,790 1500,760"/>
+      <g fill="#e8fbff" opacity=".7"><circle cx="420" cy="728" r="6"/><circle cx="440" cy="716" r="4"/><circle cx="860" cy="722" r="5"/><circle cx="880" cy="710" r="3"/><circle cx="1270" cy="728" r="6"/></g></g>
+    <rect width="1440" height="900" fill="#041c30" opacity=".18"/>
+  </svg>
+
+  <div class="brand">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c-6 0-6 3-6 5v3h7v2H8c-3 0-5 2-5 6s2 6 5 6h3v-4c0-2 2-4 4-4h6c2 0 4-2 4-4V8c0-3-3-5-8-5z" fill="#3e8ed0"/><path d="M17 31c6 0 6-3 6-5v-3h-7v-2h10c3 0 5-2 5-6s-2-6-5-6h-3v4c0 2-2 4-4 4h-6c-2 0-4 2-4 4v5c0 3 3 5 8 5z" fill="#ffd43b"/><circle cx="14" cy="7" r="1.4" fill="#fff"/><circle cx="20" cy="27" r="1.4" fill="#062a45"/></svg>
+    Shark Python Class
+  </div>
+
+  <div class="tag">
+    <h1>Swim fast. Bite bugs. <span>Master Python.</span></h1>
+    <p>Dive into the deep end of programming — from your first <code>print()</code> to real projects, one wave at a time.</p>
+  </div>
+
+<style>
+#gate .card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px);width:100%;max-width:440px;justify-self:end;box-shadow:0 24px 60px rgba(0,8,16,.5)}
+#gate .tabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:22px}
+#gate .tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-weight:600;cursor:pointer}
+#gate .tabs button[aria-selected=true]{background:var(--teal);color:#032033}
+#gate .card h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+#gate label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.field{position:relative}
+#gate input[type=email],#gate input[type=password],#gate input[type=text]{width:100%;min-height:48px;padding:10px 14px;font-size:16px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.eye{position:absolute;right:4px;top:4px;min-height:40px;min-width:56px;border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer;border-radius:8px}
+#gate .field input{padding-right:66px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.meter{height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--err);transition:width .25s,background .25s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px;flex-wrap:wrap}
+#gate .row label{margin:0;font-weight:500;display:flex;align-items:center;gap:8px;cursor:pointer}
+#gate .row input{width:20px;height:20px;accent-color:var(--teal)}
+.go{width:100%;min-height:50px;margin-top:20px;border:0;border-radius:12px;background:var(--yel);color:#1d1a05;font-weight:700;font-size:17px;cursor:pointer;transition:transform .15s}
+.go:hover{transform:translateY(-1px)}
+.go:disabled{opacity:.6;cursor:wait}
+.msg{min-height:22px;margin:14px 0 0;font-size:14px}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.switch{margin:16px 0 0;font-size:14px;color:var(--mute);text-align:center}
+.switch button{background:none;border:0;color:var(--teal);font-weight:700;cursor:pointer;text-decoration:underline;padding:8px 4px}
+@media(max-width:900px){#gate .card{justify-self:center}}
+</style>
+  <section class="card" aria-label="Sign in or register">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-login" aria-selected="true" aria-controls="login">Log in</button>
+      <button role="tab" id="tab-reg" aria-selected="false" aria-controls="register">Register</button>
+    </div>
+
+    <form id="login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+      <h2>Welcome back</h2>
+      <p class="sub">Log in with your email (your user ID) and password.</p>
+      <label for="li-email">User ID (email)</label>
+      <input id="li-email" type="email" autocomplete="username" placeholder="you@example.com" required>
+      <label for="li-pass">Password</label>
+      <div class="field">
+        <input id="li-pass" type="password" autocomplete="current-password" required>
+        <button type="button" class="eye" data-for="li-pass" aria-label="Show password">Show</button>
+      </div>
+      <div class="row"><label><input type="checkbox" id="li-remember"> Keep me logged in</label></div>
+      <button class="go" type="submit">Log in</button>
+      <p class="msg" id="li-msg" role="status"></p>
+      <p class="switch">New to the class? <button type="button" data-goto="register">Create your user ID</button></p>
+    </form>
+
+    <form id="register" role="tabpanel" aria-labelledby="tab-reg" novalidate hidden>
+      <h2>Join the class</h2>
+      <p class="sub">Registration is by email only — your email becomes your user ID.</p>
+      <label for="rg-email">Email address</label>
+      <input id="rg-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="rg-pass">Create a new password</label>
+      <div class="field">
+        <input id="rg-pass" type="password" autocomplete="new-password" required>
+        <button type="button" class="eye" data-for="rg-pass" aria-label="Show password">Show</button>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="rg-meter"></i></div>
+      <p class="hint" id="rg-hint">At least 8 characters, with a letter and a number.</p>
+      <label for="rg-pass2">Confirm password</label>
+      <div class="field">
+        <input id="rg-pass2" type="password" autocomplete="new-password" required>
+        <button type="button" class="eye" data-for="rg-pass2" aria-label="Show password">Show</button>
+      </div>
+      <button class="go" type="submit">Create user ID</button>
+      <p class="msg" id="rg-msg" role="status"></p>
+      <p class="switch">Already registered? <button type="button" data-goto="login">Log in</button></p>
+    </form>
+  </section>
+</header>
+
+<div id="app" hidden>
+<style>
+.userbar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px max(5vw,16px);background:#041c30;color:#e8fbff;font-size:14px}
+.userbar .who{overflow-wrap:anywhere}.userbar b{font-weight:600}
+.userbar .ub{display:flex;gap:8px;flex-wrap:wrap}
+.userbar a,.userbar button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(232,251,255,.3);background:transparent;color:#e8fbff;font-weight:600;font-size:14px;text-decoration:none}
+.userbar button{background:#ffd43b;color:#1d1a05;border:0}
+</style>
+<div class="userbar"><div class="who">Shark Python Class · signed in as <b id="who"></b></div><div class="ub"><a href="https://charming-smakager-d64813.netlify.app/" target="_blank" rel="noopener">Python materials ↗</a><button id="logout" type="button">Log out</button></div></div>
+
+<style>
+.mast{border-bottom:1px solid var(--rule)}.mast .wrap{display:grid;gap:10px}
+.kick{color:var(--teal);font-weight:600;font-size:14px}
+.mast h1{font-size:clamp(30px,4.4vw,48px)}.mast p{margin:0;color:var(--mut);max-width:70ch}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.tabs a{flex:none;padding:14px 16px;min-height:48px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--teal)}
+.view{display:none}.view.on{display:block}
+</style>
+<header class="mast band"><div class="wrap">
+<div class="kick">Bangladesh Bank · BRPD-1 Circular No. 06 · 08 March 2026</div>
+<h1>Guidance for Banks in Implementing IFRS 9 Financial Instruments</h1>
+<p>The 39-page circular split into colour-coded segments you can read one at a time, with a dashboard, an implementation checklist, the deadline calendar and working calculators.</p>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+<a href="#dashboard">Dashboard</a><a href="#segments">Read by segment</a><a href="#steps">Steps to do</a><a href="#timeline">Timeline</a><a href="#tools">Calculators</a>
+</div></nav>
+
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.dash{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:18px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px 12px 14px 0;border-bottom:1px solid var(--rule)}
+.kpi b{display:block;font-family:"Libre Caslon Text",serif;font-weight:400;font-size:clamp(24px,3vw,32px);white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}.kpi i{display:block;font-style:normal;font-size:14px;font-weight:600}
+.ladder{margin-top:6px}.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.side h3{font-size:22px;margin:0 0 8px}.dl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.dl li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.dl time{font-weight:600;white-space:nowrap}.dl .cd{display:block;color:var(--mut);font-size:13px}
+.groups{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--soft);font-size:14px;border:0;color:var(--ink);min-height:36px}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+</style>
+<main>
+<section class="view band" id="v-dashboard"><div class="wrap dash">
+<div>
+<h2 style="font-size:clamp(26px,3vw,36px)">Three stages, two deadlines that matter: framework to BB by 15 July 2026, ECL live for loans in January 2028</h2>
+<div class="ladder fig" id="ladder" role="img" aria-label="Stage ladder: Stage 1 below 30 days past due, Stage 2 from 30 days, Stage 3 from 90 days or default"></div>
+<div class="kpis" id="kpis"></div>
+<div class="groups" id="groups"></div>
+</div>
+<aside class="side"><h3>Key deadlines</h3><ul class="dl" id="dl"></ul>
+<h3 style="margin-top:26px">Recurring obligations</h3><ul class="dl" id="rec"></ul></aside>
+</div></section>
+
+<style>
+.reader{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.reader{grid-template-columns:minmax(0,1fr)}}
+.toc{display:flex;flex-direction:column;gap:2px;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto}
+@media(max-width:860px){.toc{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:6px}.toc button{flex:none}}
+.toc button{flex:none;text-align:start;background:none;border:0;border-left:4px solid var(--c);padding:9px 12px;color:var(--ink);font-size:14px;min-height:44px;border-radius:0 6px 6px 0}
+.toc button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:600}
+.toc small{display:block;color:var(--mut);font-size:12px}
+.seg{border-top:6px solid var(--c);padding-top:18px}
+.seg .meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--mut);font-size:14px}
+.seg .meta b{color:var(--c);font-weight:600}
+.seg h2{font-size:clamp(28px,3.6vw,42px);margin:10px 0 12px}
+.seg .sum{font-size:18px;max-width:68ch;padding:14px 18px;background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:8px;margin:0 0 18px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.facts span{padding:5px 12px;border:1px solid var(--c);color:var(--c);border-radius:99px;font-size:14px;font-weight:600}
+.seg ul.pts{padding-left:20px;max-width:72ch}.seg ul.pts li{margin:0 0 9px}
+.seg h3{font-size:20px;margin:22px 0 8px}
+table{border-collapse:collapse;width:100%;max-width:820px;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600;border-bottom:2px solid var(--ink)}
+.todo{list-style:none;padding:0;max-width:72ch}.todo li{padding:10px 14px;border-left:4px solid var(--c);background:var(--soft);margin-bottom:6px;border-radius:0 6px 6px 0}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-weight:600}
+.btn.pri{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+.search{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:10px}
+</style>
+<section class="view band" id="v-segments"><div class="wrap reader">
+<div><input class="search" id="q" type="search" placeholder="Search segments (e.g. forbearance)" aria-label="Search segments"><div class="toc" id="toc"></div></div>
+<article id="seg" class="seg" aria-live="polite"></article>
+</div></section>
+
+<style>
+.steps-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+.bar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;width:min(360px,100%)}.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.phase{margin:22px 0 6px;font-family:"Libre Caslon Text",serif;font-size:22px}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.st input{width:22px;height:22px;accent-color:var(--teal);justify-self:center}
+.st .w{font-size:15px}.st .w small{display:block;color:var(--mut);font-size:13px}
+.st .due{font-size:13px;font-weight:600;white-space:nowrap;padding:4px 10px;border-radius:99px;background:var(--soft)}
+.st.done .w{color:var(--mut);text-decoration:line-through}
+@media(max-width:600px){.st{grid-template-columns:40px minmax(0,1fr)}.st .due{grid-column:2;justify-self:start}}
+</style>
+<section class="view band" id="v-steps"><div class="wrap">
+<div class="steps-head"><div><h2 style="font-size:clamp(26px,3vw,36px)">What a bank has to do, in order</h2>
+<p style="color:var(--mut);margin:6px 0 0">Tick items as they are done. Ticks are saved in this browser only.</p></div>
+<div><div id="prog" style="font-weight:600;margin-bottom:6px"></div><div class="bar"><i id="pbar"></i></div>
+<button class="btn" id="reset" style="margin-top:10px">Clear ticks</button></div></div>
+<div id="stepl"></div>
+</div></section>
+
+<style>
+.tl{position:relative;margin-top:18px;padding-left:28px;border-left:3px solid var(--rule)}
+.tl li{list-style:none;position:relative;margin:0 0 22px}
+.tl li::before{content:"";position:absolute;left:-37px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--k);border:3px solid var(--bg)}
+.tl time{font-weight:700;display:block}.tl span{color:var(--mut);font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="view band" id="v-timeline"><div class="wrap dash">
+<div><h2 style="font-size:clamp(26px,3vw,36px)">From road map to go-live</h2>
+<div class="legend" style="margin-top:12px"><span><i style="background:#8a949c"></i>Done</span><span><i style="background:#a0302f"></i>Deadline</span><span><i style="background:#0b5d63"></i>Go-live</span></div>
+<ol class="tl" id="tl"></ol></div>
+<div><h3 style="font-size:22px">Reporting calendar from a quarter-end</h3>
+<label for="qe" style="display:block;margin:12px 0 6px;font-weight:600">Quarter or period end</label>
+<input type="date" id="qe" class="search" style="max-width:240px">
+<table class="stack"><thead><tr><th>Submission</th><th>Due</th><th>Ref</th></tr></thead><tbody id="cal"></tbody></table></div>
+</div></section>
+
+<style>
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(max-width:860px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tool{border:1px solid var(--rule);border-top:6px solid var(--c);border-radius:10px;padding:20px;background:var(--card)}
+.tool h3{font-size:22px;margin-bottom:4px}.tool p.d{color:var(--mut);font-size:14px;margin:0 0 14px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.f label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.f input,.f select{min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.ck{display:flex!important;grid-template-columns:none;align-items:center;gap:10px!important;font-weight:500!important;min-height:44px}
+.ck input{width:20px!important;min-height:20px!important;accent-color:var(--teal)}
+.out{margin-top:16px;padding:14px 16px;border-radius:8px;background:var(--soft)}
+.big{font-family:"Libre Caslon Text",serif;font-size:clamp(28px,4vw,40px);line-height:1.1;white-space:nowrap}
+.out ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+</style>
+<section class="view band" id="v-tools"><div class="wrap">
+<h2 style="font-size:clamp(26px,3vw,36px);margin-bottom:18px">Try the rules on your own numbers</h2>
+<div class="tools">
+<div class="tool" style="--c:#1f5fa8"><h3>Staging assistant</h3><p class="d">Sections 4.5.1–4.5.5: which stage, and why.</p>
+<div class="f"><label>Days past due<input id="s_dpd" type="number" min="0" value="45"></label>
+<label>Continuous-loan breach days<input id="s_cl" type="number" min="0" value="0"></label>
+<label>Annex B SICR indicators present<input id="s_ind" type="number" min="0" max="23" value="0"></label>
+<label>Worst stage of borrower's other loans<select id="s_ctg"><option value="0">None</option><option>1</option><option>2</option><option>3</option></select></label>
+<label class="ck"><input type="checkbox" id="s_utp">Unlikely to pay (Annex A)</label>
+<label class="ck"><input type="checkbox" id="s_imp">Impairment test: impaired</label>
+<label class="ck"><input type="checkbox" id="s_fb">Forborne (Annex D)</label>
+<label class="ck"><input type="checkbox" id="s_fbi">Would be impaired without forbearance</label>
+<label class="ck"><input type="checkbox" id="s_reb">Contagion rebutted with evidence</label>
+<label class="ck"><input type="checkbox" id="s_na">SICR cannot be assessed</label></div>
+<div class="out" id="s_out"></div></div>
+
+<div class="tool" style="--c:#b4561b"><h3>ECL estimate</h3><p class="d">EAD × PD × LGD, discounted at EIR, weighted over three scenarios (5.9).</p>
+<div class="f"><label>EAD (BDT)<input id="e_ead" type="number" value="10000000"></label>
+<label>LGD %<input id="e_lgd" type="number" value="45"></label>
+<label>EIR %<input id="e_eir" type="number" value="11"></label>
+<label>Stage<select id="e_st"><option value="1">Stage 1 (12-month)</option><option value="2">Stage 2 (lifetime)</option><option value="3">Stage 3 (PD = 100%)</option></select></label>
+<label>Remaining life (years, Stage 2)<input id="e_life" type="number" min="1" max="30" value="4"></label>
+<label>Annual PD % — normal<input id="e_pn" type="number" value="3"></label>
+<label>Annual PD % — worst<input id="e_pw" type="number" value="5"></label>
+<label>Annual PD % — best<input id="e_pb" type="number" value="2"></label>
+<label>Weights % worst / normal / best<input id="e_w" value="16/68/16"></label></div>
+<div class="out" id="e_out"></div></div>
+
+<div class="tool" style="--c:#7a5c12"><h3>Loan Loss Reserve</h3><p class="d">Section 9 and Annex F: LLR = Max(A − B, 0). Preset: Annex G scenario 2.</p>
+<div class="f"><label>Regulatory provision A<input id="l_a" type="number" value="69"></label>
+<label>ECL allowance B<input id="l_b" type="number" value="67.5"></label></div>
+<div class="out" id="l_out"></div></div>
+
+<div class="tool" style="--c:#5b3f8c"><h3>Transitional CET1</h3><p class="d">Section 10 and Annex H static approach. Preset: the Annex H example.</p>
+<div class="f"><label>CET1 before adoption<input id="t_c" type="number" value="70000"></label>
+<label>Provision before adoption<input id="t_p" type="number" value="1200"></label>
+<label>Tax rate %<input id="t_t" type="number" value="25"></label>
+<label>ECL path (years 1–6)<input id="t_path" value="1500,1800,2050,2250,2400,2425"></label></div>
+<div class="out scroll"><table class="stack"><thead><tr><th>Year</th><th>ECL</th><th>Fully loaded CET1</th><th>Relief</th><th>Add-back</th><th>CET1 after</th></tr></thead><tbody id="t_out"></tbody></table></div></div>
+</div>
+<p style="color:var(--mut);font-size:13px;margin-top:18px">Default inputs are illustrative; the LLR and CET1 presets reproduce Annexes G and H of the circular. The same rules are in the Python file (stage_exposure, ecl_amount, loan_loss_reserve, transitional_cet1).</p>
+</div></section>
+</main>
+<footer class="band" style="border-top:1px solid var(--rule);color:var(--mut);font-size:13px"><div class="wrap">Plain-language summary of BRPD-1 Circular No. 06 (08 Mar 2026). The circular's own wording is binding. Generated by ifrs9_guidance_portal.py.</div></footer>
+
+</div>
+
+<script>
+{
+const MATERIALS = "https://charming-smakager-d64813.netlify.app/";
+const K_USERS = "sharkpy_users", K_SESS = "sharkpy_session";
+const mem = {};
+const store = {
+  get(k, s){ try { const v = (s||localStorage).getItem(k); return v; } catch(e){ return mem[k] ?? null; } },
+  set(k, v, s){ try { (s||localStorage).setItem(k, v); } catch(e){ mem[k] = v; } },
+  del(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e){} delete mem[k]; }
+};
+const $ = id => document.getElementById(id);
+const users = () => { try { return JSON.parse(store.get(K_USERS) || "{}"); } catch(e){ return {}; } };
+const saveUsers = u => store.set(K_USERS, JSON.stringify(u));
+const norm = e => e.trim().toLowerCase();
+const emailOK = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+
+async function hash(pw, salt){
+  if (!(window.crypto && crypto.subtle)) throw new Error("Secure hashing is unavailable — open this site over https.");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pw));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const newSalt = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+
+function msg(id, text, kind){ const m = $(id); m.textContent = text; m.className = "msg " + (kind || ""); }
+
+function show(tab){
+  const login = tab === "login";
+  $("login").hidden = !login; $("register").hidden = login;
+  $("tab-login").setAttribute("aria-selected", login); $("tab-reg").setAttribute("aria-selected", !login);
+  msg("li-msg", ""); msg("rg-msg", "");
+  (login ? $("li-email") : $("rg-email")).focus();
+}
+$("tab-login").addEventListener("click", () => show("login"));
+$("tab-reg").addEventListener("click", () => show("register"));
+document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => show(b.dataset.goto)));
+document.querySelectorAll(".eye").forEach(b => b.addEventListener("click", () => {
+  const i = $(b.dataset.for), vis = i.type === "password";
+  i.type = vis ? "text" : "password"; b.textContent = vis ? "Hide" : "Show";
+  b.setAttribute("aria-label", vis ? "Hide password" : "Show password");
+}));
+
+function strength(p){
+  let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++;
+  if (/[a-z]/i.test(p) && /\d/.test(p)) s++; if (/[^a-z0-9]/i.test(p)) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++;
+  return s;
+}
+$("rg-pass").addEventListener("input", e => {
+  const s = strength(e.target.value), m = $("rg-meter");
+  m.style.width = (s / 5 * 100) + "%";
+  m.style.background = s < 2 ? "var(--err)" : s < 4 ? "var(--yel)" : "var(--ok)";
+  $("rg-hint").textContent = e.target.value ? ["Too weak", "Weak", "Fair", "Good", "Strong", "Very strong"][s] + " — at least 8 characters, with a letter and a number." : "At least 8 characters, with a letter and a number.";
+});
+
+$("register").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = norm($("rg-email").value), p = $("rg-pass").value, p2 = $("rg-pass2").value;
+  if (!emailOK(email)) return msg("rg-msg", "Please enter a valid email address.", "err");
+  if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) return msg("rg-msg", "Password needs at least 8 characters, including a letter and a number.", "err");
+  if (p !== p2) return msg("rg-msg", "The two passwords don't match.", "err");
+  const u = users();
+  if (u[email]) return msg("rg-msg", "This email is already registered. Please log in.", "err");
+  const btn = e.target.querySelector(".go"); btn.disabled = true;
+  try {
+    const salt = newSalt();
+    u[email] = { salt, hash: await hash(p, salt), created: new Date().toLocaleString() };
+    saveUsers(u);
+    e.target.reset(); $("rg-meter").style.width = 0;
+    show("login"); $("li-email").value = email; $("li-pass").focus();
+    msg("li-msg", "Your user ID is ready. Log in with your new password.", "ok");
+  } catch(err){ msg("rg-msg", err.message, "err"); }
+  btn.disabled = false;
+});
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = norm($("li-email").value), p = $("li-pass").value;
+  if (!emailOK(email) || !p) return msg("li-msg", "Enter your email and password.", "err");
+  const btn = e.target.querySelector(".go"); btn.disabled = true;
+  try {
+    const rec = users()[email];
+    if (!rec || rec.hash !== await hash(p, rec.salt)) { msg("li-msg", "Email or password is incorrect.", "err"); }
+    else {
+      const remember = $("li-remember").checked;
+      store.set(K_SESS, email, remember ? undefined : (() => { try { return sessionStorage; } catch(x){ return undefined; } })());
+      e.target.reset(); enter(email);
+    }
+  } catch(err){ msg("li-msg", err.message, "err"); }
+  btn.disabled = false;
+});
+
+function enter(email){
+  $("who").textContent = email;
+  $("gate").hidden = true; $("app").hidden = false; window.scrollTo(0, 0);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+function leave(){
+  store.del(K_SESS);
+  $("app").hidden = true; $("gate").hidden = false;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  show("login");
+}
+$("logout").addEventListener("click", leave);
+
+let sess = null;
+try { sess = sessionStorage.getItem(K_SESS); } catch(e){}
+sess = sess || store.get(K_SESS);
+if (sess && users()[sess]) enter(sess);
+}
+</script>
+<script>
+{
+const D={"meta": {"title": "Guidance for Banks in Implementing IFRS 9 Financial Instruments", "short": "IFRS 9 Implementation Guidance", "issuer": "Bangladesh Bank — Banking Regulation and Policy Department-1 (BRPD-1)", "circular": "BRPD-1 Circular No. 06", "date": "08 March 2026 (23 Falgun 1432)", "addressed_to": "Managing Directors / Chief Executives of all scheduled banks", "legal_power": "Section 49(1)(cha), Bank Company Act 1991", "refers_to": "BRPD Circular Letter No. 03 (23 Jan 2025) — IFRS 9 Road Map", "pages": 39}, "groups": {"scope": {"name": "Scope & purpose", "color": "#0b5d63"}, "gov": {"name": "Governance", "color": "#5b3f8c"}, "frame": {"name": "ECL framework & staging", "color": "#1f5fa8"}, "meas": {"name": "Measurement & models", "color": "#b4561b"}, "valid": {"name": "Model validation", "color": "#a0302f"}, "report": {"name": "Reporting & capital", "color": "#7a5c12"}, "annex": {"name": "Annexes", "color": "#4a5560"}}, "segments": [{"id": "circular", "group": "scope", "ref": "Cover letter", "page": "1–2", "title": "The circular at a glance", "summary": "Bangladesh Bank issues its IFRS 9 implementation guidance at the start of Phase II of the road map set out in BRPD Circular Letter 03 (Jan 2025).", "points": ["Banks are Public Interest Entities, so they must follow IFRS under the Financial Reporting Act 2015 (s.44) and Bank Company Act 1991 (s.38).", "The guidance covers the critical areas of IFRS 9 only and sets minimum requirements.", "Banks are recommended to adopt the BCBS Guidance on credit risk and accounting for ECL (Dec 2015).", "Funded and non-funded credit facilities: apply by January 2028.", "All other IFRS 9 instruments (e.g. investment securities): apply by January 2029.", "Banks should correspond with Bangladesh Bank only from a dedicated official e-mail."], "facts": ["Issued 08 Mar 2026", "Loans: Jan 2028", "Securities: Jan 2029", "Minimum requirements"], "actions": ["Nominate a dedicated official e-mail for IFRS 9 correspondence with BB.", "Plan go-live for credit facilities in January 2028 and for securities in January 2029."]}, {"id": "intro", "group": "scope", "ref": "Section 1–2", "page": "11–12", "title": "Introduction and objectives", "summary": "IFRS 9 replaces incurred-loss provisioning with a forward-looking expected credit loss (ECL) model. The guidance complements IFRS 9 — it does not replace it.", "points": ["IFRS 9 covers amortised-cost and FVOCI instruments, receivables and off-balance-sheet exposures (undrawn commitments, unused lines).", "ECL needs good data, experienced credit judgement and justifiable forward-looking analysis.", "A strong credit risk infrastructure must come first: rating, classification, monitoring, delinquency management, write-off rules, collateral valuation and recovery.", "Proportionality: methods should match each bank's size and complexity.", "Foreign bank branches may use the Head Office framework, but it must be applied in the Bangladesh context and owned by a local team led by key management.", "Objectives: compliance, transparency and comparability, better credit risk management, minimum model-management tools, and supervisory clarity where IFRS 9 leaves judgement."], "facts": ["Forward-looking ECL", "Proportionality", "BCBS 2015 principles", "5 objectives"], "actions": ["Run a gap assessment of the credit risk infrastructure before building the ECL model.", "Foreign branches: appoint a local owner for the Head Office framework."]}, {"id": "gov", "group": "gov", "ref": "Section 3", "page": "12–16", "title": "Implementation governance", "summary": "Every bank needs a Board-approved ECL framework, reviewed at least annually, with clear roles, segregation of duties and independent model oversight.", "points": ["Board of Directors: oversees credit risk and ECL governance; approves policies, the ECL methodology and overlays; challenges ECL estimates; ensures independence of development, validation and control; acts on audit and validation findings; ensures enough people, systems and data.", "Senior Management: turns the approved methodology into policies, procedures and controls; reports ECL to the Board; applies overlays; ensures testing, validation and recalibration; owns data governance; coordinates risk, finance, business and audit; trains staff.", "Risk Management: independently challenges methodology and ECL adequacy. If it helped build the framework, the challenge role must move to another control function. Monitors trends and reports concentrations, forward-looking information and stress results.", "Internal Audit: reviews methodology, practices and estimates for compliance; tests controls across the credit cycle; follows up on findings; reports to the Board or its committee.", "External Auditors: continue under s.39 of the Bank Company Act and the External Audit Rules 2024."], "table": {"cols": ["Stakeholder", "Core role"], "rows": [["Board of Directors", "Oversight, approval of framework, methodology and overlays"], ["Senior Management", "Implementation, controls, reporting, data governance, training"], ["Risk Management", "Independent challenge and assurance; risk reporting"], ["Internal Audit", "Compliance review, control testing, follow-up"], ["External Auditors", "Statutory audit under BCA s.39 and Audit Rules 2024"]]}, "facts": ["Board-approved framework", "Annual review", "Segregation of duties", "5 stakeholders"], "actions": ["Write a governance chapter naming each stakeholder's ECL responsibilities.", "Keep model development, validation and challenge in separate hands.", "Put ECL reporting to the Board on a fixed calendar."]}, {"id": "framework", "group": "frame", "ref": "Section 4.1–4.4", "page": "16", "title": "The ECL framework document", "summary": "A Board-approved ECL framework, either standalone or inside the credit risk policy, submitted to Bangladesh Bank and kept up to date.", "points": ["If standalone, the credit risk management policy must reference it.", "First Board-approved copy due to Bangladesh Bank by 15 July 2026.", "Review at least annually, or more often when needed.", "Periodic Board-approved updates: submit within 60 days of period-end.", "Updates made between periods: submit within 30 days of the update.", "Minimum contents (4.5): default definition, staging and upgrading, SICR, credit impairment, forbearance, write-off and recovery, and the ECL measurement framework."], "facts": ["Due 15 Jul 2026", "Updates: 60 days", "Interim: 30 days", "7 mandatory chapters"], "actions": ["Get the framework Board-approved and submitted by 15 July 2026.", "Diarise the 60-day and 30-day update submission rules."]}, {"id": "default", "group": "frame", "ref": "Section 4.5.1", "page": "16–17", "title": "Definition of default", "summary": "Default combines a quantitative 90-day test with a judgement-based 'unlikely to pay' test. Declassification ordered by any authority does not change IFRS 9 classification.", "points": ["Quantitative: 90 or more days past due, or credit-impaired.", "Continuous loans: repayments fail to cover capitalised interest for 90+ days, limit exceeded for 90+ days, or limit expired for 90+ days.", "Subjective: full repayment is doubtful. Indicators must be documented (Annex A gives a starting list).", "The definition drives staging and upgrading and applies only to IFRS 9 credit risk classification."], "facts": ["90+ DPD", "Unlikeliness to pay", "Annex A indicators"], "actions": ["Code the 90-DPD and continuous-loan triggers in the core banking system.", "Document bank-specific unlikeliness-to-pay indicators."]}, {"id": "staging", "group": "frame", "ref": "Section 4.5.2", "page": "17–19", "title": "Staging and upgrading", "summary": "Exposures sit in three stages: 12-month ECL for Stage 1, lifetime ECL for Stages 2 and 3. Upgrades need a 90-day clean record and an independent department.", "points": ["Stage 1: no significant increase in credit risk (SICR) since initial recognition. The high-quality asset practical expedient may be used only for eligible assets.", "Stage 2: SICR since initial recognition. If SICR cannot be assessed, use Stage 2 unless the asset is documented as high quality.", "Stage 3: in default or credit-impaired.", "Stages must align clearly with internal or external ratings, so rating migration can be tracked against stage migration. Review the rating methodology at least annually.", "Multiple exposures to one borrower are staged account by account, unless contagion applies. Separate staging only with evidence that contagion is highly unlikely. Distress at other banks (e.g. via CIB) can justify SICR or an impairment test.", "Upgrade Stage 3 → 2 or Stage 2 → 1 only if: all arrears repaid (not via concessions), the cause of deterioration has gone, and 90 days of continuous satisfactory performance.", "All exposures of one counterparty upgrade together; partial upgrades only with evidence, rarely.", "Upgrades follow a Board policy and are done by a department independent of credit review."], "table": {"cols": ["Stage", "Meaning", "ECL horizon", "Interest basis"], "rows": [["Stage 1", "Performing, no SICR", "12-month ECL", "Gross carrying amount"], ["Stage 2", "Significant increase in credit risk", "Lifetime ECL", "Gross carrying amount"], ["Stage 3", "Default / credit-impaired", "Lifetime ECL", "Net carrying amount"]]}, "facts": ["3 stages", "Cure: 90 days", "Contagion rule", "Rating ↔ stage mapping"], "actions": ["Map internal rating grades to stages.", "Build a borrower-level contagion check, including CIB data.", "Move upgrade authority to a department independent of credit review."]}, {"id": "sicr", "group": "frame", "ref": "Section 4.5.3", "page": "19–20", "title": "Significant increase in credit risk (SICR)", "summary": "SICR moves an exposure from Stage 1 to Stage 2. It is judged on risk of default, not on risk of loss, with a 30-days-past-due backstop.", "points": ["Document SICR criteria in the framework; Annex B lists 23 minimum triggers.", "Review criteria at least annually.", "Controls must catch SICR on time at every reporting date.", "Use both quantitative and qualitative criteria, similar to the watch-list criteria.", "Monitoring systems should flag when SICR in one exposure signals SICR in related exposures.", "Rebuttable presumption: 30+ days past due means SICR. A higher threshold needs documented evidence and should be rare.", "Collateral does not reduce default risk, so it is ignored for SICR unless the exposure is collateral-dependent."], "facts": ["30 DPD backstop", "23 triggers (Annex B)", "Default risk, not loss", "Annual review"], "actions": ["Adopt the Annex B triggers plus bank-specific ones.", "Align the SICR list with the watch list.", "Remove collateral from SICR logic."]}, {"id": "impair", "group": "frame", "ref": "Section 4.5.4", "page": "20", "title": "Credit impairment", "summary": "Impairment criteria decide Stage 3. A trigger means 'test for impairment', not 'impaired'.", "points": ["Define credit impairment, the method for estimating it, and the triggers for testing.", "Triggers are similar to Annex C (objective evidence of impairment) but must suit the bank's own portfolio.", "Review triggers at least annually.", "Keep the results of impairment tests for supervisory review."], "facts": ["Stage 3 gate", "Annex C evidence", "Keep test results"], "actions": ["Write an impairment-testing procedure and keep an evidence file per tested exposure."]}, {"id": "forbear", "group": "frame", "ref": "Section 4.5.5", "page": "20–21", "title": "Credit forbearance", "summary": "Forbearance is a concession given because the borrower is in financial difficulty. It pushes Stage 1 to Stage 2 and needs 12 months to cure.", "points": ["Changes made for reasons other than financial difficulty are not forbearance (Annex D gives the definition).", "Stage 1 forborne → Stage 2.", "Stage 2 forborne → test as if no forbearance; if it would have been impaired → Stage 3.", "Concessions to an entire class (e.g. after an economic shock) do not automatically mean SICR or impairment.", "Upgrade of forborne exposures: arrears repaid, causes gone, and 12 continuous months of performance on revised terms with no further forbearance, counted after any grace period ends.", "Limit how many times an exposure can be forborne, per BB directives, and document the limit."], "facts": ["Stage 1 → 2", "Cure: 12 months", "Count after grace period", "Frequency cap"], "actions": ["Add a forbearance flag and forbearance count to the loan system.", "Start the 12-month cure clock only after the grace period ends."]}, {"id": "writeoff", "group": "frame", "ref": "Section 4.5.6–4.5.7", "page": "21–22", "title": "Write-off, recovery and the measurement framework", "summary": "Write off when there is no reasonable expectation of recovery, in whole or in part. The measurement framework must describe the whole model end to end.", "points": ["Write-off criteria go in the ECL framework or in a separate write-off and recovery policy referenced by it.", "Example: if collateral is expected to recover at most 30%, write off the other 70%.", "The measurement framework covers data, assumptions, scenarios, inputs including forward-looking information, model design, computation, output, performance tests, validation and reporting.", "An effective internal control environment must run through the whole framework."], "facts": ["Partial write-off allowed", "70 / 30 example", "End-to-end model description"], "actions": ["Align the write-off policy with BB directives and reference it from the framework."]}, {"id": "measure", "group": "meas", "ref": "Section 5.1–5.7", "page": "22–24", "title": "ECL measurement: models, data and overlays", "summary": "Choose a model that suits the portfolio: appropriateness matters more than complexity. It needs at least five years of data and documented assumptions.", "points": ["Model complexity must be proportionate to the bank's size and risk.", "Historical data: at least 5 years, ideally multi-cycle. Proxies are allowed temporarily, with documented reasons.", "Update and review credit risk data at least quarterly.", "Models may be built in-house, bought, or adopted from the parent. In every case management must understand and explain the methodology, and a bought or parent model must be customised to local data.", "Consider integration with the core banking system and controls over data transfer.", "Define each model input (PD, LGD, EAD, loss rates) and how it is measured.", "Management overlays: reasonable, documented, Board-approved; define materiality; feed causes back into the model.", "Assumptions: unbiased, documented, reviewed at least annually."], "facts": ["≥ 5 years data", "Quarterly data refresh", "Board-approved overlays", "PD × LGD × EAD"], "actions": ["Build a 5-year loan-level history (DPD, balances, recoveries).", "Write an assumptions register and an overlay log with materiality rules."]}, {"id": "fli", "group": "meas", "ref": "Section 5.8–5.11", "page": "24–25", "title": "Forward-looking information, scenarios and segmentation", "summary": "ECL must reflect history, current conditions and forecasts, weighted across at least three scenarios, and be estimated at least quarterly.", "points": ["Use relevant macroeconomic variables, from internal or credible external sources; document how they are derived.", "Do not choose sources in order to under-report ECL. Justify and document any change of source.", "Check at least quarterly that the chosen variables still drive credit risk.", "Probability-weighted ECL: at least 3 scenarios (e.g. worst, normal, best), with documented weights.", "Group exposures by shared risk traits (collateral, product, customer type, segment); review groups at least annually.", "Estimate ECL quarterly or more often; any overlays must be justified and documented."], "facts": ["≥ 3 scenarios", "Quarterly FLI check", "Quarterly ECL", "Risk-based segments"], "actions": ["Select macro variables and a forecast source (e.g. IMF WEO).", "Set scenario weights and document how they were derived.", "Define portfolio segments and review them every year."]}, {"id": "perf", "group": "meas", "ref": "Section 5.12", "page": "25", "title": "Model performance testing", "summary": "Test model performance at least annually against set benchmarks. Testers do not need to be independent.", "points": ["The framework must name the tests and the minimum pass benchmarks.", "Share results with the Board, act on them and keep a record for supervisors.", "Any robust technique is acceptable if it fits the model.", "Document frequency, method and reporting."], "facts": ["Annual minimum", "Benchmarks required", "Independence not required"], "actions": ["Define back-testing, benchmarking and sensitivity tests with pass/fail thresholds."]}, {"id": "valid", "group": "valid", "ref": "Section 6", "page": "25–26", "title": "Independent model validation", "summary": "An independent, competent validator reviews the whole model framework at least annually. The first validation must be done within 2027.", "points": ["Scope: data, assumptions, inputs, design, computation, output, performance, governance and controls.", "Validators must be competent and must not have taken part in building the model.", "Contracts must state that validators are also accountable to Bangladesh Bank.", "Notify Bangladesh Bank before engaging a validator, with evidence of competence; BB may object.", "Share results with the Board and act on recommendations promptly.", "Validator submits results to BB within 30 days of finishing; the bank submits an action plan within a further 30 days.", "Progress reports follow at a frequency BB sets case by case."], "facts": ["First validation: 2027", "Annual thereafter", "Results: 30 days", "Action plan: +30 days"], "actions": ["Shortlist validators and notify BB before appointment.", "Add BB accountability to the validator contract.", "Schedule the first validation in 2027."]}, {"id": "interest", "group": "report", "ref": "Section 7", "page": "27", "title": "Interest recognition", "summary": "Stage 1 and 2 earn interest on the gross carrying amount; Stage 3 earns interest on the net amount after deducting ECL.", "points": ["Stage 1 and 2: interest revenue on the gross carrying amount (no ECL deduction).", "Stage 3: interest revenue on the net carrying amount (gross less Stage 3 ECL)."], "facts": ["Gross: Stage 1–2", "Net: Stage 3"], "actions": ["Change the core banking accrual logic so Stage 3 accrues on the net amount."]}, {"id": "disclose", "group": "report", "ref": "Section 8", "page": "27", "title": "Disclosure and regulatory reporting", "summary": "Follow IFRS 7 and send Bangladesh Bank a quarterly ECL movement statement and a reconciliation to regulatory provisions.", "points": ["Comply with IFRS 7 Financial Instruments: Disclosures.", "Submit the statement of changes in ECL allowance within 30 days after each quarter (Annex E template).", "The statement shows transfers between stages, write-offs, recoveries, model changes and other drivers.", "Submit a reconciliation of ECL allowance to regulatory provision (Annex F template).", "BB may add further disclosures."], "facts": ["IFRS 7", "Quarterly: 30 days", "Annex E + F templates"], "actions": ["Automate the Annex E movement statement and the Annex F reconciliation."]}, {"id": "llr", "group": "report", "ref": "Section 9", "page": "27–28", "title": "ECL vs regulatory provision: Loan Loss Reserve", "summary": "Until BB says otherwise, hold the higher of IFRS 9 ECL and the BRPD Circular 15 provision. Any shortfall goes to a Loan Loss Reserve in equity.", "points": ["If ECL is at least the regulatory provision: keep ECL; no reserve is needed.", "If ECL is below the regulatory provision: keep ECL and put the shortfall in a Loan Loss Reserve.", "The reserve is funded from retained earnings, not booked as an income-statement expense.", "It is non-distributable: it cannot be paid out as dividends.", "If regulatory provisions fall, the reserve reduction goes back to retained earnings, not to profit.", "Formula: Loan Loss Reserve = Max(Regulatory provision − ECL allowance, 0)."], "facts": ["Higher of the two", "LLR = Max(A − B, 0)", "Equity, non-distributable"], "actions": ["Run BRPD Circular 15 provisioning in parallel with ECL every quarter.", "Set up the Loan Loss Reserve equity account."]}, {"id": "transition", "group": "report", "ref": "Section 10", "page": "28–29", "title": "Transitional arrangements and capital", "summary": "Banks may phase the Day-1 ECL hit to CET1 over five years using a static add-back. Opting out at adoption is final.", "points": ["Static approach: add back a falling share of the after-tax Day-1 impact to CET1 each year.", "Opting out at adoption cannot be reversed later.", "Stage 1 and 2 ECL count as general provisions (Tier 2, within limits).", "Stage 3 ECL counts as specific provisions (netted from exposures in credit RWA).", "Disclose capital and ratios both with and without the transitional add-back.", "Capital decisions use CET1 after the transitional adjustment until it expires."], "table": {"cols": ["Year", "Share of Day-1 impact added back to CET1"], "rows": [["1", "95%"], ["2", "85%"], ["3", "70%"], ["4", "50%"], ["5", "25%"], ["6 onwards", "0%"]]}, "facts": ["5-year phase-in", "95 → 0%", "Irreversible opt-out", "Stage 3 = specific"], "actions": ["Model the Day-1 impact and decide on the transitional option before adoption.", "Prepare dual capital disclosures (with and without transition)."]}, {"id": "annexAD", "group": "annex", "ref": "Annex A–D", "page": "30–35", "title": "Annexes A–D: indicators and definitions", "summary": "Reference lists that support the default, SICR, impairment and forbearance chapters.", "points": ["Annex A — Unlikeliness to pay (Basel 36.69): non-accrual; charge-off or specific provision; sale at a material credit loss; distressed restructuring; bank-filed bankruptcy; obligor bankruptcy protection.", "Annex B — 23 minimum SICR indicators, including rating downgrades, adverse business or economic change, collateral or guarantee decline, covenant breaches, past-due status, natural disasters, litigation, a deceased or untraceable borrower, missing financials, misuse of facilities and fund diversion.", "Annex C — Objective evidence of impairment (IAS 39): significant financial difficulty, breach or delinquency, concessions for difficulty, probable bankruptcy, and measurable group-level decline.", "Annex D — Forbearance = borrower in financial difficulty + a concession the bank would not otherwise make. Lists 7 difficulty indicators and 11 example concessions (term extension, rescheduling, grace periods, below-market rate, capitalising arrears, interest-only, collateral release, debt-to-equity, etc.)."], "facts": ["6 UTP indicators", "23 SICR indicators", "5 impairment events", "11 concessions"], "actions": ["Turn each annex list into a coded flag in the credit monitoring system."]}, {"id": "annexEH", "group": "annex", "ref": "Annex E–H", "page": "36–39", "title": "Annexes E–H: templates and worked examples", "summary": "Reporting templates and worked examples for the movement statement, reconciliation, Loan Loss Reserve and transitional capital.", "points": ["Annex E — Statement of changes in ECL by stage: stage transfers, new loans, repayments, derecognition, model changes, overlays and FX.", "Annex F — Reconciliation: specific + general regulatory provisions (A) vs Stage 1–3 ECL (B); LLR = Max(A − B, 0).", "Annex G — Example: ECL 67.5bn vs regulatory 64bn → no reserve; regulatory 69bn → LLR 1.5bn from retained earnings.", "Annex H — Example: CET1 70,000; provision 1,200 → ECL 1,500; Day-1 impact −225 after 25% tax; add-back 225 × relief % each year."], "facts": ["Annex E template", "Annex F template", "Annex G: LLR 1.5bn", "Annex H: CET1 69,775"], "actions": ["Use the calculators in this portal to rehearse Annex G and H with your own figures."]}], "kpis": [{"label": "Stages", "value": "3", "note": "12-month ECL for Stage 1, lifetime for Stages 2–3"}, {"label": "SICR backstop", "value": "30 DPD", "note": "Rebuttable presumption"}, {"label": "Default", "value": "90 DPD", "note": "Plus unlikeliness to pay"}, {"label": "History needed", "value": "5 yrs", "note": "Minimum credit data"}, {"label": "Scenarios", "value": "≥ 3", "note": "Worst, normal, best"}, {"label": "ECL frequency", "value": "Quarterly", "note": "Or more often"}, {"label": "Cure period", "value": "90 days", "note": "12 months if forborne"}, {"label": "Phase-in", "value": "5 yrs", "note": "Day-1 CET1 add-back 95% → 0%"}], "timeline": [{"date": "2025-01-23", "label": "BRPD Circular Letter 03 — IFRS 9 road map", "kind": "past"}, {"date": "2026-03-08", "label": "BRPD-1 Circular 06 — this guidance issued", "kind": "past"}, {"date": "2026-07-15", "label": "Board-approved ECL framework due at Bangladesh Bank", "kind": "deadline"}, {"date": "2027-12-31", "label": "Initial independent model validation completed (within 2027)", "kind": "deadline"}, {"date": "2028-01-01", "label": "Guidance applies to funded and non-funded credit facilities", "kind": "golive"}, {"date": "2029-01-01", "label": "Applies to all other IFRS 9 instruments (e.g. securities)", "kind": "golive"}], "recurring": [{"what": "ECL estimate", "when": "Quarterly (minimum)", "ref": "5.11"}, {"what": "Statement of changes in ECL (Annex E)", "when": "Within 30 days after each quarter", "ref": "8.2"}, {"what": "ECL vs regulatory provision reconciliation (Annex F)", "when": "With quarterly reporting", "ref": "8.4"}, {"what": "Credit data refresh and FLI relevance check", "when": "Quarterly", "ref": "5.3, 5.8.6"}, {"what": "Framework review; SICR, impairment triggers, assumptions, segments", "when": "At least annually", "ref": "4.3, 4.5.3, 5.7, 5.10"}, {"what": "Board-approved periodic framework update to BB", "when": "Within 60 days of period-end", "ref": "4.4"}, {"what": "Interim framework changes to BB", "when": "Within 30 days of the change", "ref": "4.4"}, {"what": "Model performance tests", "when": "At least annually", "ref": "5.12.1"}, {"what": "Independent model validation", "when": "At least annually", "ref": "6.1"}, {"what": "Validation results to BB (by validator)", "when": "Within 30 days of completion", "ref": "6.11"}, {"what": "Remediation action plan to BB", "when": "Within a further 30 days", "ref": "6.12"}], "steps": [{"phase": "1 · Set up", "step": "Form the IFRS 9 implementation team and steering committee", "owner": "MD / CRO", "due": "Immediately", "ref": "3.4"}, {"phase": "1 · Set up", "step": "Nominate a dedicated official e-mail for BB correspondence", "owner": "Company Secretary / RMD", "due": "Immediately", "ref": "Circular ¶6"}, {"phase": "1 · Set up", "step": "Run a gap assessment of credit risk infrastructure, data and systems", "owner": "RMD, ICT", "due": "Q2 2026", "ref": "1.6, 5.3"}, {"phase": "2 · Framework", "step": "Define default (90 DPD + continuous-loan rules + UTP indicators)", "owner": "RMD, CRM", "due": "Before 15 Jul 2026", "ref": "4.5.1, Annex A"}, {"phase": "2 · Framework", "step": "Set staging rules and map internal ratings to stages", "owner": "RMD, CRM", "due": "Before 15 Jul 2026", "ref": "4.5.2"}, {"phase": "2 · Framework", "step": "Set SICR criteria (30 DPD backstop + Annex B triggers)", "owner": "RMD", "due": "Before 15 Jul 2026", "ref": "4.5.3, Annex B"}, {"phase": "2 · Framework", "step": "Set impairment triggers and testing procedure", "owner": "CRM, SAMD", "due": "Before 15 Jul 2026", "ref": "4.5.4, Annex C"}, {"phase": "2 · Framework", "step": "Define forbearance, cure rules and the frequency cap", "owner": "CRM", "due": "Before 15 Jul 2026", "ref": "4.5.5, Annex D"}, {"phase": "2 · Framework", "step": "Reference or update the write-off and recovery policy", "owner": "SAMD, Finance", "due": "Before 15 Jul 2026", "ref": "4.5.6"}, {"phase": "2 · Framework", "step": "Write the governance chapter (roles, segregation, escalation)", "owner": "RMD", "due": "Before 15 Jul 2026", "ref": "3.4"}, {"phase": "2 · Framework", "step": "Board approval and submission of the ECL framework to BB", "owner": "Board / MD", "due": "15 Jul 2026", "ref": "4.2"}, {"phase": "3 · Data & model", "step": "Build a 5-year loan-level dataset (DPD, EAD, recoveries)", "owner": "ICT, RMD", "due": "H2 2026", "ref": "5.3, 5.8.1"}, {"phase": "3 · Data & model", "step": "Segment portfolios by shared credit risk characteristics", "owner": "RMD", "due": "H2 2026", "ref": "5.10"}, {"phase": "3 · Data & model", "step": "Develop PD, LGD and EAD models; document every input", "owner": "RMD, Finance", "due": "H2 2026", "ref": "5.5"}, {"phase": "3 · Data & model", "step": "Select macro variables and build ≥ 3 weighted scenarios", "owner": "RMD", "due": "H2 2026", "ref": "5.8, 5.9"}, {"phase": "3 · Data & model", "step": "Create the assumptions register and overlay policy (materiality, Board approval)", "owner": "RMD", "due": "H2 2026", "ref": "5.6, 5.7"}, {"phase": "4 · Run & test", "step": "Run quarterly ECL in parallel with BRPD Circular 15 provisioning", "owner": "RMD, Finance", "due": "From 2026–27", "ref": "5.11, 9.1"}, {"phase": "4 · Run & test", "step": "Define and run model performance tests with benchmarks", "owner": "RMD", "due": "Annually", "ref": "5.12"}, {"phase": "4 · Run & test", "step": "Change interest accrual: Stage 3 on net carrying amount", "owner": "ICT, Finance", "due": "Before Jan 2028", "ref": "7"}, {"phase": "5 · Validate", "step": "Notify BB of the proposed independent validator, with competence evidence", "owner": "RMD", "due": "Before engagement", "ref": "6.9"}, {"phase": "5 · Validate", "step": "Complete the initial independent model validation", "owner": "Validator", "due": "Within 2027", "ref": "6.1"}, {"phase": "5 · Validate", "step": "Validator sends results to BB; bank sends action plan", "owner": "Validator / RMD", "due": "30 + 30 days", "ref": "6.11, 6.12"}, {"phase": "6 · Report & capital", "step": "Automate Annex E movement statement and Annex F reconciliation", "owner": "Finance", "due": "Before Jan 2028", "ref": "8.2–8.4"}, {"phase": "6 · Report & capital", "step": "Set up the Loan Loss Reserve equity account", "owner": "Finance", "due": "Before Jan 2028", "ref": "9"}, {"phase": "6 · Report & capital", "step": "Measure the Day-1 impact and decide on transitional arrangements (irreversible)", "owner": "Board / CFO", "due": "Before adoption", "ref": "10.1"}, {"phase": "6 · Report & capital", "step": "Prepare capital disclosures with and without transition; IFRS 7 notes", "owner": "Finance", "due": "Before Jan 2028", "ref": "8.1, 10.3"}, {"phase": "7 · Go-live", "step": "ECL classification and provisioning live for credit facilities", "owner": "All", "due": "Jan 2028", "ref": "1.3"}, {"phase": "7 · Go-live", "step": "Extend to securities and other IFRS 9 instruments", "owner": "Treasury, Finance", "due": "Jan 2029", "ref": "1.3"}, {"phase": "7 · Go-live", "step": "Annual framework review and update submissions to BB", "owner": "RMD / Board", "due": "Ongoing", "ref": "4.3, 4.4"}], "relief": {"1": 0.95, "2": 0.85, "3": 0.7, "4": 0.5, "5": 0.25}};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G=D.groups,col=g=>G[g].color;
+const fmtD=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})};
+const today=new Date();today.setHours(0,0,0,0);
+const daysTo=iso=>{const [y,m,d]=iso.split('-').map(Number);return Math.round((new Date(y,m-1,d)-today)/864e5)};
+let store={};try{store=JSON.parse(localStorage.getItem('ifrs9-steps')||'{}')}catch(e){}
+
+/* Dashboard */
+$('#kpis').innerHTML=D.kpis.map(k=>`<div class="kpi"><span>${esc(k.label)}</span><b>${esc(k.value)}</b><i>${esc(k.note)}</i></div>`).join('');
+$('#groups').innerHTML=Object.entries(G).map(([k,g])=>`<button class="chip" style="--c:${g.color}" data-g="${k}">${esc(g.name)} · ${D.segments.filter(s=>s.group===k).length}</button>`).join('');
+$('#groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const s=D.segments.find(x=>x.group===b.dataset.g);cur=D.segments.indexOf(s);location.hash='segments';renderSeg()});
+const up=D.timeline.filter(t=>t.kind!=='past');
+$('#dl').innerHTML=up.map(t=>{const n=daysTo(t.date);return `<li><time>${fmtD(t.date)}</time><div>${esc(t.label)}<span class="cd">${n>=0?n+' days to go':Math.abs(n)+' days ago'}</span></div></li>`}).join('');
+$('#rec').innerHTML=D.recurring.slice(0,6).map(r=>`<li><time style="white-space:normal">${esc(r.when)}</time><div>${esc(r.what)}<span class="cd">Section ${esc(r.ref)}</span></div></li>`).join('');
+
+const lad=$('#ladder');
+const drawL=()=>{const W=lad.clientWidth,H=lad.clientHeight,n=W<520;if(W<60)return;const st=[
+ {t:'Stage 1',s:'Performing',g:n?'< 30 DPD':'0–29 DPD, no SICR',h:'12-month ECL',c:'#0b5d63'},
+ {t:'Stage 2',s:'SICR',g:n?'30+ DPD':'30+ DPD or Annex B trigger',h:'Lifetime ECL',c:'#b4561b'},
+ {t:'Stage 3',s:'Default',g:n?'90+ DPD':'90+ DPD, UTP or impaired',h:'Lifetime ECL · net interest',c:'#a0302f'}];
+ const pad=8,bw=(W-pad*4)/3;let o='';
+ st.forEach((x,i)=>{const bh=H*(0.42+i*0.2),X=pad+i*(bw+pad),Y=H-bh-4;
+  o+=`<rect x="${X}" y="${Y+6}" width="${bw}" height="${bh}" rx="10" fill="#000" opacity=".08"/><rect x="${X}" y="${Y}" width="${bw}" height="${bh}" rx="10" fill="${x.c}"/><rect x="${X}" y="${Y}" width="${bw}" height="5" rx="2" fill="#fff" opacity=".35"/>`;
+  o+=`<text x="${X+14}" y="${Y+34}" fill="#fff" font-family="Libre Caslon Text,serif" font-size="${n?18:24}">${x.t}</text><text x="${X+14}" y="${Y+56}" fill="#fff" opacity=".9" font-size="${n?12:14}" font-weight="600">${x.s}</text>`;
+  o+=`<text x="${X+14}" y="${Y+bh-34}" fill="#fff" font-size="${n?11:13}">${x.g}</text><text x="${X+14}" y="${Y+bh-14}" fill="#fff" font-size="${n?11:13}" font-weight="700">${n?x.h.split(' · ')[0]:x.h}</text>`;
+  if(i<2)o+=`<path d="M${X+bw*0.55} ${Y-10} q ${bw*0.35} -26 ${bw*0.7} ${-H*0.12}" fill="none" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ar)"/>`});
+ o+=`<text x="${pad}" y="18" fill="var(--mut)" font-size="13">Risk rises left to right; upgrades need 90 clean days (12 months if forborne)</text>`;
+ lad.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>${o}</svg>`};
+const roL=new ResizeObserver(drawL);roL.observe(lad);
+
+/* Segment reader */
+let cur=0,filt=D.segments;
+const renderToc=()=>{$('#toc').innerHTML=filt.map(s=>{const i=D.segments.indexOf(s);return `<button style="--c:${col(s.group)}" data-i="${i}" aria-pressed="${i===cur}">${esc(s.title)}<small>${esc(s.ref)}</small></button>`}).join('')||'<p style="color:var(--mut)">No segment matches.</p>'};
+const renderSeg=()=>{const s=D.segments[cur],c=col(s.group);const el=$('#seg');el.style.setProperty('--c',c);
+ const tb=s.table?`<h3>At a glance</h3><div class="scroll"><table class="stack"><thead><tr>${s.table.cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ el.innerHTML=`<div class="meta"><b>${esc(G[s.group].name)}</b><span>${esc(s.ref)}</span><span>PDF pages ${esc(s.page)}</span><span>Segment ${cur+1} of ${D.segments.length}</span></div>
+ <h2>${esc(s.title)}</h2><p class="sum">${esc(s.summary)}</p><div class="facts">${s.facts.map(f=>`<span>${esc(f)}</span>`).join('')}</div>
+ <h3>Key points</h3><ul class="pts">${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${tb}
+ <h3>What the bank must do</h3><ul class="todo">${s.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+ <div class="pager"><button class="btn" id="prev" ${cur?'':'disabled'}>← Previous</button><button class="btn pri" id="next" ${cur<D.segments.length-1?'':'disabled'}>Next segment →</button></div>`;
+ $('#prev').onclick=()=>{cur--;renderSeg();scrollTo({top:$('#v-segments').offsetTop-60})};$('#next').onclick=()=>{cur++;renderSeg();scrollTo({top:$('#v-segments').offsetTop-60})};
+ renderToc();try{localStorage.setItem('ifrs9-seg',cur)}catch(e){}};
+try{cur=Math.min(+localStorage.getItem('ifrs9-seg')||0,D.segments.length-1)}catch(e){}
+$('#toc').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){cur=+b.dataset.i;renderSeg()}});
+$('#q').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();filt=D.segments.filter(s=>!q||JSON.stringify(s).toLowerCase().includes(q));renderToc()});
+document.addEventListener('keydown',e=>{if(location.hash!=='#segments'||e.target.closest('input,select'))return;if(e.key==='ArrowRight'&&cur<D.segments.length-1){cur++;renderSeg()}if(e.key==='ArrowLeft'&&cur>0){cur--;renderSeg()}});
+renderSeg();
+
+/* Steps */
+const renderSteps=()=>{let ph='',h='';D.steps.forEach((s,i)=>{if(s.phase!==ph){ph=s.phase;h+=`<div class="phase">${esc(ph)}</div>`}
+ const d=!!store[i];h+=`<label class="st ${d?'done':''}"><input type="checkbox" data-k="${i}" ${d?'checked':''}><span class="w">${esc(s.step)}<small>${esc(s.owner)} · Section ${esc(s.ref)}</small></span><span class="due">${esc(s.due)}</span></label>`});
+ $('#stepl').innerHTML=h;const n=Object.values(store).filter(Boolean).length;$('#prog').textContent=`${n} of ${D.steps.length} steps done`;$('#pbar').style.width=(100*n/D.steps.length)+'%'};
+$('#stepl').addEventListener('change',e=>{const k=e.target.dataset.k;if(k==null)return;store[k]=e.target.checked;try{localStorage.setItem('ifrs9-steps',JSON.stringify(store))}catch(x){}renderSteps()});
+$('#reset').onclick=()=>{store={};try{localStorage.removeItem('ifrs9-steps')}catch(x){}renderSteps()};
+renderSteps();
+
+/* Timeline */
+const K={past:'#8a949c',deadline:'#a0302f',golive:'#0b5d63'};
+$('#tl').innerHTML=D.timeline.map(t=>`<li style="--k:${K[t.kind]}"><time>${fmtD(t.date)}</time>${esc(t.label)}<br><span>${t.kind==='past'?'Issued':daysTo(t.date)>=0?daysTo(t.date)+' days from today':'Passed'}</span></li>`).join('');
+const pad2=n=>String(n).padStart(2,'0'),loc=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const qe=$('#qe');{const m=today.getMonth(),qm=m-(m%3)-1,d=new Date(today.getFullYear(),qm+1,0);qe.value=loc(d)}
+const renderCal=()=>{const [y,m,d]=qe.value.split('-').map(Number);if(!y)return;const b=new Date(y,m-1,d),add=n=>{const x=new Date(b);x.setDate(x.getDate()+n);return fmtD(loc(x))};
+ $('#cal').innerHTML=[['Statement of changes in ECL (Annex E)',add(30),'8.2'],['ECL vs regulatory provision reconciliation (Annex F)',add(30),'8.4'],['Board-approved periodic framework update',add(60),'4.4'],['Interim framework change (from date of change)','+30 days','4.4'],['Validation results (from completion)','+30 days','6.11'],['Remediation action plan (after results)','+30 days','6.12']]
+ .map(r=>`<tr><td>${r[0]}</td><td style="white-space:nowrap;font-weight:600">${r[1]}</td><td>${r[2]}</td></tr>`).join('')};
+qe.addEventListener('input',renderCal);renderCal();
+
+/* Calculators */
+const v=id=>parseFloat($(id).value)||0,ck=id=>$(id).checked,bdt=x=>'BDT '+Math.round(x).toLocaleString('en-IN');
+const stage=()=>{const dpd=v('#s_dpd'),r=[];let st=1;
+ if(dpd>=90)r.push(dpd+' DPD ≥ 90 (4.5.1)');if(v('#s_cl')>=90)r.push('Continuous-loan breach ≥ 90 days (4.5.1)');if(ck('#s_utp'))r.push('Unlikeliness to pay (Annex A)');if(ck('#s_imp'))r.push('Credit-impaired (4.5.4)');if(ck('#s_fb')&&ck('#s_fbi'))r.push('Forborne and would be impaired without it (4.5.5 c)');
+ if(r.length)st=3;else{if(dpd>=30)r.push(dpd+' DPD ≥ 30 backstop (4.5.3 e)');if(v('#s_ind')>0)r.push(v('#s_ind')+' SICR indicator(s) (Annex B)');if(ck('#s_fb'))r.push('Forborne (4.5.5 b)');if(ck('#s_na'))r.push('SICR not assessable (4.5.2 a-ii)');if(r.length)st=2}
+ const c=+$('#s_ctg').value;if(c>st&&!ck('#s_reb')){r.push('Contagion from borrower\'s Stage '+c+' exposure (4.5.2 a-v)');st=c}
+ if(!r.length)r.push('No SICR or default indicators');
+ const cure=st===1?'':(ck('#s_fb')?'To move up one stage: arrears repaid, cause resolved, 12 months clean after grace period.':'To move up one stage: arrears repaid, cause resolved, 90 days clean.');
+ $('#s_out').innerHTML=`<div class="big">Stage ${st}</div><div style="font-weight:600">${st===1?'12-month ECL · interest on gross':st===2?'Lifetime ECL · interest on gross':'Lifetime ECL · interest on net'}</div><ul>${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${cure?`<p style="font-size:14px;margin:8px 0 0">${cure}</p>`:''}`};
+document.querySelectorAll('#v-tools .tool:nth-child(1) input,#v-tools .tool:nth-child(1) select').forEach(x=>x.addEventListener('input',stage));stage();
+
+const eclOne=(pd,st,ead,lgd,eir,life)=>{if(st===3)return ead*lgd;if(st===1)return ead*pd*lgd/(1+eir);let t=0,s=1;for(let y=1;y<=life;y++){t+=ead*pd*s*lgd/Math.pow(1+eir,y);s*=1-pd}return t};
+const ecl=()=>{const ead=v('#e_ead'),lgd=v('#e_lgd')/100,eir=v('#e_eir')/100,st=+$('#e_st').value,life=Math.max(1,Math.round(v('#e_life')));
+ const w=$('#e_w').value.split('/').map(Number),ok=w.length===3&&w.every(x=>x>=0)&&Math.abs(w[0]+w[1]+w[2]-100)<0.01;
+ const sc=[['Worst',v('#e_pw')/100],['Normal',v('#e_pn')/100],['Best',v('#e_pb')/100]].map(([n,p])=>[n,eclOne(p,st,ead,lgd,eir,life)]);
+ const tot=ok?sc.reduce((a,[,x],i)=>a+x*w[i]/100,0):NaN;
+ $('#e_out').innerHTML=ok?`<div class="big">${bdt(tot)}</div><div style="font-weight:600">${(100*tot/ead).toFixed(2)}% of EAD · probability-weighted</div><ul>${sc.map(([n,x],i)=>`<li>${n} (${w[i]}%): ${bdt(x)}</li>`).join('')}</ul>${st===3?'<p style="font-size:14px;margin:8px 0 0">Stage 3: EAD × LGD, PD treated as 100%.</p>':''}`:'<b>Weights must be three numbers that add up to 100, e.g. 16/68/16.</b>'};
+document.querySelectorAll('#v-tools .tool:nth-child(2) input,#v-tools .tool:nth-child(2) select').forEach(x=>x.addEventListener('input',ecl));ecl();
+
+const llr=()=>{const a=v('#l_a'),b=v('#l_b'),r=Math.max(a-b,0);
+ $('#l_out').innerHTML=`<div class="big">LLR ${r.toLocaleString('en-IN',{maximumFractionDigits:2})}</div><div style="font-weight:600">Total held: ${Math.max(a,b).toLocaleString('en-IN',{maximumFractionDigits:2})}</div><ul>${r>0?`<li>ECL is below the regulatory provision: keep ECL of ${b}, and move ${r.toLocaleString('en-IN',{maximumFractionDigits:2})} from retained earnings to the Loan Loss Reserve.</li><li>The reserve is equity, non-distributable, and not an income-statement expense.</li>`:'<li>ECL covers the regulatory provision: keep ECL, no Loan Loss Reserve is needed.</li>'}</ul>`};
+['#l_a','#l_b'].forEach(i=>$(i).addEventListener('input',llr));llr();
+
+const tr=()=>{const c=v('#t_c'),p=v('#t_p'),t=v('#t_t')/100,path=$('#t_path').value.split(',').map(Number).filter(x=>!isNaN(x));if(!path.length)return;
+ const d1=(path[0]-p)*(1-t);let b=c,a=p,h='';path.forEach((x,i)=>{b=b-(x-a)*(1-t);a=x;const r=D.relief[i+1]||0,ad=d1*r;
+ h+=`<tr><td>${i+1}</td><td style="text-align:right">${x.toLocaleString('en-IN')}</td><td style="text-align:right">${b.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="text-align:right">${Math.round(r*100)}%</td><td style="text-align:right">${ad.toFixed(2)}</td><td style="text-align:right;font-weight:600">${(b+ad).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`});
+ $('#t_out').innerHTML=h+`<tr><td colspan="6" style="color:var(--mut)">Day-1 impact after tax: ${(-d1).toFixed(2)}</td></tr>`};
+['#t_c','#t_p','#t_t','#t_path'].forEach(i=>$(i).addEventListener('input',tr));tr();
+
+/* Routing */
+const views=['dashboard','segments','steps','timeline','tools'];
+const route=()=>{const h=location.hash.slice(1),k=views.includes(h)?h:'dashboard';views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===k)});
+ document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(k==='dashboard')drawL()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
